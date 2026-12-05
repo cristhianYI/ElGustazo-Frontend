@@ -94,6 +94,7 @@ import { DetallePedidoRequest, PedidoResponse, Plato } from '../../models/poller
               <td><strong>S/ {{ ped.total | number:'1.2-2' }}</strong></td>
               <td>{{ ped.estado }}</td>
               <td style="display:flex;gap:5px">
+                <button class="btn btn-dark" (click)="exportarPdf(ped.id)">PDF</button>
                 <button class="btn btn-success" *ngIf="ped.estado==='PENDIENTE'" (click)="entregar(ped.id)">Entregar</button>
                 <button class="btn btn-danger" (click)="eliminar(ped.id)">Eliminar</button>
               </td>
@@ -164,6 +165,22 @@ export class PedidosComponent implements OnInit {
         this.cargarPedidos();
       },
       error: () => this.errorMsg = 'Error al registrar pedido'
+    });
+  }
+
+  exportarPdf(id: number): void {
+    this.errorMsg = '';
+    this.srv.descargarPdf(id).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `boleta_pedido_${id}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.successMsg = 'Comprobante PDF descargado';
+      },
+      error: () => this.errorMsg = 'Error al descargar el comprobante PDF'
     });
   }
 

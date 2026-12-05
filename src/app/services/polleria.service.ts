@@ -44,4 +44,8 @@ export class PolleriaService {
   eliminarPedido(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/pedidos/${id}`);
   }
+
+  descargarPdf(pedidoId: number){
+    return this.http.get(`${this.baseUrl}/pedidos/${pedidoId}/pdf`, { responseType: 'blob' });
+  }
 }
